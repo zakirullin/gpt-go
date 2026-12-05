@@ -14,10 +14,10 @@ import (
 // Hyperparameters
 const (
 	blockSize        = 32
-	embedSize        = 88
+	embedSize        = 24
 	heads            = 4
-	layers           = 4
-	learningRate     = 0.0001
+	layers           = 1
+	learningRate     = 0.002
 	steps            = 80000 // number of training steps, increase for better results
 	evalSteps        = 1000  // evaluate loss once per every evalSteps
 	dropout          = 0.0   // disable some % of our neurons to prevent overfitting, model is likely to generalize
