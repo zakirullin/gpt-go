@@ -23,12 +23,34 @@ $ go run .
 
 It takes about 40 minutes to train on MacBook Air M3. The trained weights will be saved to `model-1.234M` file. If you rerun the model, it will pick up the saved weights and continue training. The loss should decrease each time, indicating that the model is learning something useful.  
 
-You can train on your own dataset by pointing the `data.dataset` variable to your text corpus.  
+You can train on your own text corpus by replacing `data/jules_verne.txt`, or by overriding `data.Dataset` before `data.Tokenize` is called. See [Training on a custom corpus](#training-on-a-custom-corpus).
 
 To run in chat-only mode once the training is done:  
 ```shell
 $ go run . -chat
 ```
+
+## Training on a custom corpus
+
+The tokenizer adds every Unicode code point (Go `rune`) found in the dataset to the base vocabulary. A separate character-vocabulary file is therefore not required for non-English text. To train without BPE merge rules from the bundled Jules Verne vocabulary, override both `Dataset` and `Vocab` before `Tokenize` runs:
+
+```go
+corpus, err := os.ReadFile("my_corpus.txt")
+if err != nil {
+    panic(err)
+}
+
+data.Dataset = func() string { return string(corpus) }
+data.Vocab = func() string { return "" }
+```
+
+If you keep a merge file, its rules must reference tokens present in the dataset or created by earlier rules. The format is:
+
+```text
+[left][right] -> [merged]
+```
+
+The current encoder works at the code-point level before applying merge rules. Training on bytes instead requires changing the rune iteration and vocabulary handling in `data/data.go`.
 
 ## How to understand
 You can use this repository as a companion to the [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) course. Use `git checkout <tag>` to see how the model has evolved over time: `naive`, `bigram`, `multihead`, `block`, `residual`, `full`.  
